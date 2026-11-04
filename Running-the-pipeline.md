@@ -1,0 +1,66 @@
+# Running the pipeline
+
+```
+./nextflow run KahinaBch/TRACE-AD_pipeline -r main -profile slurm,apptainer \
+    --vcf cohort.vcf.gz --cohort ADNI --protein TREM2
+```
+
+## Parameters
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `--vcf` | required | the input file: bgzipped VCF (`.vcf.gz`), GRCh38, with genotypes (`GT`), containing the protein's chromosome |
+| `--cohort` | required | a short name used to name the results, e.g. `ADNI` |
+| `--protein` | required | `APOE` (chr19) or `TREM2` (chr6), or one you [add](Adding-a-protein) |
+| `--outdir` | current folder | where `results_<cohort>_<protein>/` is created |
+| `--ref_dir` | `./trace_ad_references` | where the reference panel is downloaded and kept. Use the same folder for every run so it is downloaded only once. |
+| `--threads` | `8` | CPUs for phasing and FLARE |
+| `--beagle_mem_gb` | `24` | memory for phasing, in GB |
+| `--flare_mem_gb` | `48` | memory for FLARE, in GB. Increase both for large cohorts if a step fails with "out of memory". |
+| `--ignore_flips` | off | continue even if strand flips or REF/ALT swaps are found (those sites are then lost) |
+| `--max_proxy_distance` | `20000` | FLARE skips rare variants, so a rare target's local ancestry is read from the nearest FLARE marker. This is the furthest distance (bp) accepted; beyond it, the result is `NA`. |
+| `--flare_jar`, `--beagle_jar` | downloaded | paths to local copies of the programs |
+| `--help` | | print all options |
+
+**Helper modes**, run before the main run when needed:
+
+| Command | What it does |
+|---|---|
+| `--mode plink_to_vcf --bfile PREFIX` | converts plink files (`PREFIX.bed/.bim/.fam`) to `PREFIX.vcf.gz`. Optional: `--chrom 19` exports only that chromosome, `--out NAME` sets the output name. |
+| `--mode fix_strands --vcf FILE --protein P` | corrects strand flips and REF/ALT swaps against the reference panel. The pipeline prints this command when it is needed. |
+
+**No internet on the machine running `nextflow`?** Download these on another machine from the
+[releases page](https://github.com/KahinaBch/TRACE-AD_pipeline/releases): put
+`ref_<chr>_phased.vcf.gz` in a folder passed as `--ref_dir`, and pass the two programs with
+`--flare_jar` and `--beagle_jar`.
+
+## Your cluster's settings (queue, account...)
+
+Write them in a small file, e.g. `mysite.config`, and add `-c mysite.config` to the command.
+Examples:
+
+```
+// SLURM
+process.queue          = 'normal'
+process.clusterOptions = '--account=my_project'
+```
+
+```
+// PBS Pro / PBS/Torque
+process.queue          = 'workq'
+process.clusterOptions = '-A my_project'
+```
+
+```
+// Grid Engine: multi-CPU steps (phasing, FLARE) need your cluster's parallel
+// environment, otherwise they get one CPU. List them with: qconf -spl
+process.penv  = 'smp'
+process.queue = 'all.q'
+```
+
+```
+// LSF
+process.queue = 'normal'
+```
+
+Ask your HPC support if you don't know your queue, account or parallel environment names.
