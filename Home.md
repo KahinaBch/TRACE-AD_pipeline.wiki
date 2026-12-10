@@ -4,6 +4,7 @@ Install, test and run: see the [README](https://github.com/KahinaBch/TRACE-AD_pi
 This wiki has the details:
 
 - [Running the pipeline](Running-the-pipeline): all parameters, and your cluster's settings (queue, account...)
+- [Results and figures](Results-and-figures): participant numbers, the PCA, and how each figure is made
 - [Adding a protein](Adding-a-protein)
 - [Input on GRCh37](Input-on-GRCh37): converting your file to GRCh38
 

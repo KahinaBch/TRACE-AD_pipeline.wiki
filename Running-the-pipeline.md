@@ -14,11 +14,13 @@
 | `--protein` | required | `APOE` (chr19) or `TREM2` (chr6), or one you [add](Adding-a-protein) |
 | `--outdir` | current folder | where `results_<cohort>_<protein>/` is created |
 | `--ref_dir` | `./trace_ad_references` | where the reference panel is downloaded and kept. Use the same folder for every run so it is downloaded only once. |
-| `--threads` | `8` | CPUs for phasing and FLARE |
+| `--threads` | `8` | CPUs for phasing, FLARE and the PCA |
 | `--beagle_mem_gb` | `24` | memory for phasing, in GB |
 | `--flare_mem_gb` | `48` | memory for FLARE, in GB. Increase both for large cohorts if a step fails with "out of memory". |
 | `--ignore_flips` | off | continue even if strand flips or REF/ALT swaps are found (those sites are then lost) |
 | `--max_proxy_distance` | `20000` | FLARE skips rare variants, so a rare target's local ancestry is read from the nearest FLARE marker. This is the furthest distance (bp) accepted; beyond it, the result is `NA`. |
+| `--n_pcs` | `10` | principal components computed by the PCA of the cohort |
+| `--pca_maf` | `0.01` | minimum allele frequency of the SNPs kept for the PCA |
 | `--flare_jar`, `--beagle_jar` | downloaded | paths to local copies of the programs |
 | `--help` | | print all options |
 
@@ -52,7 +54,7 @@ process.clusterOptions = '-A my_project'
 ```
 
 ```
-// Grid Engine: multi-CPU steps (phasing, FLARE) need your cluster's parallel
+// Grid Engine: multi-CPU steps (phasing, FLARE, PCA) need your cluster's parallel
 // environment, otherwise they get one CPU. List them with: qconf -spl
 process.penv  = 'smp'
 process.queue = 'all.q'
