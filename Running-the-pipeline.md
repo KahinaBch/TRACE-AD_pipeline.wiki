@@ -17,12 +17,18 @@
 | `--threads` | `8` | CPUs for FLARE and the PCA. Phasing always runs on 1 thread: with several threads, Beagle phases slightly differently on each run, and the ancestry results change with it. On 1 thread, the same input always gives the same results (it takes longer: about 2.5 hours for 2,500 participants on chromosome 19). |
 | `--beagle_mem_gb` | `24` | memory for phasing, in GB |
 | `--flare_mem_gb` | `48` | memory for FLARE, in GB. Increase both for large cohorts if a step fails with "out of memory". |
+| `--individual_files` | off | also write the files with one row per participant (global and local ancestry, PCA coordinates) in `individual_level/`. Without it, the results hold only tables, figures and reports. |
 | `--ignore_flips` | off | continue even if strand flips or REF/ALT swaps are found (those sites are then lost) |
 | `--max_proxy_distance` | `20000` | FLARE skips rare variants, so a rare target's local ancestry is read from the nearest FLARE marker. This is the furthest distance (bp) accepted; beyond it, the result is `NA`. |
 | `--n_pcs` | `10` | principal components computed by the PCA of the cohort |
 | `--pca_maf` | `0.01` | minimum allele frequency of the SNPs kept for the PCA |
 | `--flare_jar`, `--beagle_jar` | downloaded | paths to local copies of the programs |
 | `--help` | | print all options |
+
+**The work folder** (`work/`, in the folder where you start `nextflow`) is deleted when a run
+succeeds, because it holds participant-level intermediate files (phased genotypes, FLARE's
+per-haplotype output). A failed or interrupted run keeps it, so that `-resume` can continue
+from where it stopped.
 
 **Helper modes**, run before the main run when needed:
 
@@ -35,6 +41,17 @@
 [releases page](https://github.com/KahinaBch/TRACE-AD_pipeline/releases): put
 `ref_<chr>_phased.vcf.gz` in a folder passed as `--ref_dir`, and pass the two programs with
 `--flare_jar` and `--beagle_jar`.
+
+## SURF Snellius
+
+`-profile snellius` sets the scheduler (SLURM, partition `genoa`) and Apptainer.
+
+Since Snellius updated Apptainer in December 2026, containers can fail there with
+"Failed to create user namespace: maximum number of user namespaces exceeded". If that
+happens, use **`-profile snellius_modules`**: the same steps, with Snellius's own software
+modules instead of containers (BCFtools 1.22, Java 21, PLINK 2.00a3.7, Pysam 0.22.1,
+matplotlib 3.10.3). Beagle and FLARE are the same programs either way, so the ancestry
+results are the same.
 
 ## Your cluster's settings (queue, account...)
 
