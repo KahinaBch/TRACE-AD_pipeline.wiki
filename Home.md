@@ -1,10 +1,14 @@
 # TRACE-AD local ancestry pipeline
 
 Install, test and run: see the [README](https://github.com/KahinaBch/TRACE-AD_pipeline#readme).
+
+Cohorts are asked for the **APOE** run (chr19, rs429358 and rs7412) for now. The pipeline also
+runs TREM2 (chr6), and other proteins can be added.
+
 This wiki has the details:
 
 - [Running the pipeline](Running-the-pipeline): all parameters, and your cluster's settings (queue, account...)
-- [Results and figures](Results-and-figures): participant numbers, the PCA, and how each figure is made
+- [Results and figures](Results-and-figures): the tables, the PCA, and how each figure is made
 - [Adding a protein](Adding-a-protein)
 - [Input on GRCh37](Input-on-GRCh37): converting your file to GRCh38
 
