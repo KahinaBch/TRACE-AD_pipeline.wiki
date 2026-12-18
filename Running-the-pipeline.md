@@ -14,7 +14,7 @@
 | `--protein` | required | `APOE` (chr19) or `TREM2` (chr6), or one you [add](Adding-a-protein) |
 | `--outdir` | current folder | where `results_<cohort>_<protein>/` is created |
 | `--ref_dir` | `./trace_ad_references` | where the reference panel is downloaded and kept. Use the same folder for every run so it is downloaded only once. |
-| `--threads` | `8` | CPUs for phasing, FLARE and the PCA |
+| `--threads` | `8` | CPUs for FLARE and the PCA. Phasing always runs on 1 thread: with several threads, Beagle phases slightly differently on each run, and the ancestry results change with it. On 1 thread, the same input always gives the same results (it takes longer: about 2.5 hours for 2,500 participants on chromosome 19). |
 | `--beagle_mem_gb` | `24` | memory for phasing, in GB |
 | `--flare_mem_gb` | `48` | memory for FLARE, in GB. Increase both for large cohorts if a step fails with "out of memory". |
 | `--ignore_flips` | off | continue even if strand flips or REF/ALT swaps are found (those sites are then lost) |
@@ -54,7 +54,7 @@ process.clusterOptions = '-A my_project'
 ```
 
 ```
-// Grid Engine: multi-CPU steps (phasing, FLARE, PCA) need your cluster's parallel
+// Grid Engine: multi-CPU steps (FLARE, PCA) need your cluster's parallel
 // environment, otherwise they get one CPU. List them with: qconf -spl
 process.penv  = 'smp'
 process.queue = 'all.q'
